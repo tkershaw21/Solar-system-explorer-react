@@ -1,0 +1,37 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "catalog": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "contacts": {
+      "$uid": {
+        ".read": false,
+        "$messageId": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['name', 'email', 'subject', 'message', 'createdAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val() === auth.token.email"
+          },
+          "subject": {
+            ".validate": "newData.isString() && (newData.val() === 'General question' || newData.val() === 'Report a correction' || newData.val() === 'Suggest an object' || newData.val() === 'Website feedback')"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 1500"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
